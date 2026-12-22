@@ -1,18 +1,19 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getAuth,signInAnonymously,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,setDoc,addDoc,deleteDoc,getDocs,onSnapshot,query,orderBy,where,serverTimestamp,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import{getDatabase,ref,set,remove,onDisconnect,onValue,serverTimestamp as realtimeTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=s=>document.querySelector(s),config=window.FIREBASE_CONFIG||{},configured=config.apiKey&&config.apiKey!=="REPLACE_ME";
 const views={login:$("#loginView"),pending:$("#pendingView"),profile:$("#profileView"),chat:$("#chatView")};
 let auth,db,rtdb,currentUser,currentProfile,unsubscribeMessages;
 function showView(name){Object.entries(views).forEach(([key,element])=>element.hidden=key!==name)}
-if(!configured){$("#setupNotice").hidden=false;$("#loginButton").disabled=true}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);getRedirectResult(auth).catch(showLoginError);onAuthStateChanged(auth,handleAuthChange)}
-$("#loginButton").onclick=async()=>{try{$("#loginError").textContent="";$("#loginButton").disabled=true;await signInWithRedirect(auth,new GoogleAuthProvider())}catch(e){showLoginError(e);$("#loginButton").disabled=false}};
-function showLoginError(error){console.error(error);$("#loginError").textContent="로그인에 실패했어요. 사내 보안 프로그램이 Google 이동을 차단했는지 확인해 주세요."}
-$("#logoutButton").onclick=$("#pendingLogoutButton").onclick=()=>signOut(auth);
-async function handleAuthChange(user){if(unsubscribeMessages)unsubscribeMessages();if(!user){currentUser=currentProfile=null;showView("login");return}currentUser=user;const member=await getDoc(doc(db,"allowedUsers",user.uid));if(!member.exists()||member.data().active===false){$("#pendingUid").textContent=user.uid;showView("pending");return}const profile=await getDoc(doc(db,"profiles",user.uid));if(!profile.exists()){showView("profile");return}currentProfile=profile.data();enterChat()}
+if(!configured){$("#setupNotice").hidden=false}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);onAuthStateChanged(auth,user=>{if(user)handleAuthChange(user);else signInAnonymously(auth).catch(showSetupError)})}
+function showSetupError(error){console.error(error);$("#loginError").textContent="이 기기를 준비하지 못했어요. 잠시 후 다시 접속해 주세요."}
+async function handleAuthChange(user){if(unsubscribeMessages)unsubscribeMessages();currentUser=user;const nickname=localStorage.getItem("catChatNickname");if(!nickname){showView("profile");return}currentProfile={nickname};await checkInvitation()}
+async function checkInvitation(){const member=await getDoc(doc(db,"allowedUsers",currentUser.uid));if(!member.exists()||member.data().active===false){$("#pendingUid").textContent=currentUser.uid;showView("pending");return}await setDoc(doc(db,"profiles",currentUser.uid),{nickname:currentProfile.nickname,updatedAt:serverTimestamp()});enterChat()}
 function enterChat(){showView("chat");connectPresence(currentUser.uid);listenForMessages();cleanOldMessages()}
-$("#profileForm").onsubmit=async e=>{e.preventDefault();const nickname=$("#nicknameInput").value.trim();if(nickname.length<2||nickname.length>12)return;try{await setDoc(doc(db,"profiles",currentUser.uid),{nickname,updatedAt:serverTimestamp()});currentProfile={nickname};enterChat()}catch(error){console.error(error);$("#profileError").textContent="닉네임을 저장하지 못했어요."}};
+$("#profileForm").onsubmit=async e=>{e.preventDefault();const nickname=$("#nicknameInput").value.trim();if(nickname.length<2||nickname.length>12)return;localStorage.setItem("catChatNickname",nickname);currentProfile={nickname};await checkInvitation()};
+function editNickname(){localStorage.removeItem("catChatNickname");location.reload()}
+$("#logoutButton").onclick=$("#pendingLogoutButton").onclick=editNickname;
 async function connectPresence(uid){const connected=ref(rtdb,".info/connected"),userRef=ref(rtdb,`presence/${uid}`);onValue(connected,async snap=>{if(!snap.val())return;await onDisconnect(userRef).remove();await set(userRef,{online:true,at:realtimeTimestamp()})});onValue(ref(rtdb,"presence"),snap=>{const count=snap.exists()?Object.keys(snap.val()).length:0;$("#onlineCount").textContent=`${count}명 접속 중`;$("#onlineDot").classList.toggle("active",count>0)});addEventListener("beforeunload",()=>remove(userRef))}
 const cats=["🐈","🐈‍⬛","😺","😸","😼","🙀","😽","😹"],colors=["#e9d8c7","#dbe3ea","#e1dbe9","#d7e7df","#ebe3ca","#e8d8d8","#d9e5e8","#e3e0d6"];
 function identity(uid){const hash=[...uid].reduce((v,c)=>((v<<5)-v+c.charCodeAt(0))|0,0),i=Math.abs(hash)%cats.length;return{cat:cats[i],color:colors[i]}}
