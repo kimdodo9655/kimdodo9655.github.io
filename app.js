@@ -1,13 +1,14 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getAuth,GoogleAuthProvider,signInWithRedirect,getRedirectResult,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,doc,getDoc,setDoc,addDoc,deleteDoc,getDocs,onSnapshot,query,orderBy,where,serverTimestamp,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import{getDatabase,ref,set,remove,onDisconnect,onValue,serverTimestamp as realtimeTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=s=>document.querySelector(s),config=window.FIREBASE_CONFIG||{},configured=config.apiKey&&config.apiKey!=="REPLACE_ME";
 const views={login:$("#loginView"),pending:$("#pendingView"),profile:$("#profileView"),chat:$("#chatView")};
 let auth,db,rtdb,currentUser,currentProfile,unsubscribeMessages;
 function showView(name){Object.entries(views).forEach(([key,element])=>element.hidden=key!==name)}
-if(!configured){$("#setupNotice").hidden=false;$("#loginButton").disabled=true}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);onAuthStateChanged(auth,handleAuthChange)}
-$("#loginButton").onclick=async()=>{try{$("#loginError").textContent="";await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$("#loginError").textContent=e.code==="auth/popup-closed-by-user"?"로그인 창이 닫혔어요.":"로그인에 실패했어요."}};
+if(!configured){$("#setupNotice").hidden=false;$("#loginButton").disabled=true}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);getRedirectResult(auth).catch(showLoginError);onAuthStateChanged(auth,handleAuthChange)}
+$("#loginButton").onclick=async()=>{try{$("#loginError").textContent="";$("#loginButton").disabled=true;await signInWithRedirect(auth,new GoogleAuthProvider())}catch(e){showLoginError(e);$("#loginButton").disabled=false}};
+function showLoginError(error){console.error(error);$("#loginError").textContent="로그인에 실패했어요. 사내 보안 프로그램이 Google 이동을 차단했는지 확인해 주세요."}
 $("#logoutButton").onclick=$("#pendingLogoutButton").onclick=()=>signOut(auth);
 async function handleAuthChange(user){if(unsubscribeMessages)unsubscribeMessages();if(!user){currentUser=currentProfile=null;showView("login");return}currentUser=user;const member=await getDoc(doc(db,"allowedUsers",user.uid));if(!member.exists()||member.data().active===false){$("#pendingUid").textContent=user.uid;showView("pending");return}const profile=await getDoc(doc(db,"profiles",user.uid));if(!profile.exists()){showView("profile");return}currentProfile=profile.data();enterChat()}
 function enterChat(){showView("chat");connectPresence(currentUser.uid);listenForMessages();cleanOldMessages()}
