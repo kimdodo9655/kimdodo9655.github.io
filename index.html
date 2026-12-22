@@ -12,7 +12,7 @@
 <body>
   <div id="setupNotice" class="setup-notice" hidden><strong>Firebase 연결이 필요합니다.</strong><span><code>firebase-config.js</code>에 프로젝트 설정을 입력해 주세요.</span></div>
   <main class="shell">
-    <section id="loginView" class="login-view">
+    <section id="loginView" class="login-view" hidden>
       <form id="loginForm" class="login-card">
         <div class="brand-cat" aria-hidden="true">🐈</div><h1>비공개 대화방</h1><p>공용 비밀번호를 입력해 주세요.</p>
         <input id="passwordInput" class="nickname-input" type="password" minlength="6" autocomplete="current-password" placeholder="비밀번호" required>
@@ -28,6 +28,6 @@
       <form id="composer" class="composer"><button id="emojiButton" class="tool-button" type="button" title="이모티콘">☺</button><textarea id="messageInput" rows="1" maxlength="1000" placeholder="메시지를 입력하세요."></textarea><button id="sendButton" class="send-button" type="submit" aria-label="전송" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
     </section>
   </main>
-  <script src="./firebase-config.js?v=6"></script><script type="module" src="./app.js?v=6"></script>
+  <script src="./firebase-config.js?v=7"></script><script type="module" src="./app.js?v=7"></script>
 </body>
 </html>
