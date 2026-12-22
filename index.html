@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22><text y=%2252%22 font-size=%2252%22>🐈</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./profile.css"><link rel="stylesheet" href="./notification.css?v=1">
+  <link rel="stylesheet" href="./styles.css"><link rel="stylesheet" href="./profile.css"><link rel="stylesheet" href="./notification.css?v=2">
 </head>
 <body>
   <div id="setupNotice" class="setup-notice" hidden><strong>Firebase 연결이 필요합니다.</strong><span><code>firebase-config.js</code>에 프로젝트 설정을 입력해 주세요.</span></div>
@@ -28,6 +28,7 @@
       <form id="composer" class="composer"><button id="emojiButton" class="tool-button" type="button" title="이모티콘">☺</button><textarea id="messageInput" rows="1" maxlength="1000" placeholder="메시지를 입력하세요."></textarea><button id="sendButton" class="send-button" type="submit" aria-label="전송" disabled><svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
     </section>
   </main>
-  <script src="./firebase-config.js?v=9"></script><script type="module" src="./app.js?v=9"></script>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="./firebase-config.js?v=10"></script><script type="module" src="./app.js?v=10"></script>
 </body>
 </html>
