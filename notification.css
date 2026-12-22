@@ -1,0 +1,2 @@
+.topbar-actions { display: flex; align-items: center; gap: 2px; }
+.icon-button.active { color: #4b5968; background: #eef1f4; }
