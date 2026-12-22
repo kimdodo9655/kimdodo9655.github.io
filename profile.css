@@ -1,0 +1,4 @@
+.nickname-input { width: 100%; height: 46px; margin: 0 0 10px; padding: 0 13px; border: 1px solid #d9dde2; border-radius: 8px; outline: none; background: #f8f9fa; }
+.nickname-input:focus { border-color: #aeb5bd; background: #fff; box-shadow: 0 0 0 3px #77879710; }
+.primary-button { width: 100%; height: 46px; border: 0; border-radius: 8px; background: #4b5968; color: #fff; font-weight: 600; cursor: pointer; }
+.message-name { padding-inline: 3px; color: #68717b; font-size: 11px; font-weight: 600; }
