@@ -1,5 +1,5 @@
 import{initializeApp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-import{getAuth,signInWithEmailAndPassword,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 import{getFirestore,collection,addDoc,deleteDoc,getDocs,onSnapshot,query,orderBy,where,serverTimestamp,limit}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import{getDatabase,ref,set,remove,onDisconnect,onValue,serverTimestamp as realtimeTimestamp}from"https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
 const $=s=>document.querySelector(s),config=window.FIREBASE_CONFIG||{},configured=config.apiKey&&config.apiKey!=="REPLACE_ME";
@@ -8,7 +8,7 @@ const ROOM_EMAIL="room@private-cat-chat.app",senderId=localStorage.getItem("catC
 localStorage.setItem("catChatSenderId",senderId);
 let auth,db,rtdb,currentUser,currentProfile,unsubscribeMessages;
 function showView(name){Object.entries(views).forEach(([key,element])=>element.hidden=key!==name)}
-if(!configured){$("#setupNotice").hidden=false}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);onAuthStateChanged(auth,user=>user?handleAuthChange(user):showView("login"))}
+if(!configured){$("#setupNotice").hidden=false}else{const app=initializeApp(config);auth=getAuth(app);db=getFirestore(app);rtdb=getDatabase(app);onAuthStateChanged(auth,user=>{if(!user){showView("login");return}if(!user.providerData.some(provider=>provider.providerId==="password")){signOut(auth);return}handleAuthChange(user)})}
 $("#loginForm").onsubmit=async e=>{e.preventDefault();const button=$("#loginButton"),error=$("#loginError");button.disabled=true;error.textContent="";try{await signInWithEmailAndPassword(auth,ROOM_EMAIL,$("#passwordInput").value)}catch(err){console.error(err);error.textContent="비밀번호가 맞지 않아요.";button.disabled=false;$("#passwordInput").select()}};
 async function handleAuthChange(user){if(unsubscribeMessages)unsubscribeMessages();currentUser=user;const nickname=localStorage.getItem("catChatNickname");if(!nickname){showView("profile");return}currentProfile={nickname};enterChat()}
 function enterChat(){showView("chat");connectPresence();listenForMessages();cleanOldMessages()}
